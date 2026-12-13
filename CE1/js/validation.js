@@ -8,6 +8,8 @@ export const validateTaskForm = (formData, currentTaskId = null, existingTasks =
     errors.title = 'Task title is required.';
   } else if (formData.title.trim().length < 3) {
     errors.title = 'Task title must be at least 3 characters.';
+  } else if (formData.title.trim().length > 160) {
+    errors.title = 'Task title cannot exceed 160 characters.';
   }
 
   if (formData.title && formData.title.trim() !== '') {
@@ -31,6 +33,8 @@ export const validateTaskForm = (formData, currentTaskId = null, existingTasks =
 
   if (!formData.description || formData.description.trim() === '') {
     errors.description = 'Description is required.';
+  } else if (formData.description.trim().length > 2000) {
+    errors.description = 'Description cannot exceed 2000 characters.';
   }
 
   // Due date validation (using local date parsing to avoid UTC offset bugs)

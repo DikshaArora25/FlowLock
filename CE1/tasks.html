@@ -76,7 +76,7 @@
           </button>
 
           <a href="profile.html" id="profileLink" class="user-profile" title="Open Profile">
-            <div class="user-avatar" id="headerUserAvatar">D</div>
+            <div class="user-avatar" id="headerUserAvatar">U</div>
             <span id="userName" class="user-name">User</span>
           </a>
         </div>
@@ -106,6 +106,7 @@
         <option value="locked">State: 🔒 Blocked Only</option>
         <option value="High">Priority: High</option>
         <option value="Medium">Priority: Medium</option>
+        <option value="Low">Priority: Low</option>
       </select>
       <select id="sortSelect" class="filter-select">
         <option value="priority">Sort by: Priority</option>
@@ -123,35 +124,6 @@
     
   </section>
 </div>
-          <div class="toolbar-left">
-            <select id="filterSelect" class="filter-select">
-              <option value="all">Filter: All Tasks</option>
-              <option value="Todo">Status: Todo</option>
-              <option value="In Progress">Status: In Progress</option>
-              <option value="Done">Status: Done</option>
-              <option value="Backlog">Status: Backlog</option>
-              <option value="locked">State: 🔒 Blocked Only</option>
-              <option value="High">Priority: High</option>
-              <option value="Medium">Priority: Medium</option>
-            </select>
-
-            <select id="sortSelect" class="filter-select">
-              <option value="priority">Sort by: Priority</option>
-              <option value="dueDate">Sort by: Due Date</option>
-              <option value="title">Sort by: Title</option>
-              <option value="dependencies">Sort by: Dependency Count</option>
-            </select>
-          </div>
-
-          <div class="toolbar-right">
-            <span id="tasksCountBadge" style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Showing 0 Tasks</span>
-          </div>
-        </section>
-
-        
-        <section id="tasksGrid" class="tasks-table-container" style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px;">
-          
-        </section>
 
       </main>
 
@@ -236,12 +208,45 @@
     </div>
   </div>
 
+  <div id="inspectorModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="inspectorModalTitle" class="modal-title">Dependency Inspector</h3>
+        <button type="button" class="btn-icon btn-close-modal">✕</button>
+      </div>
+
+      <div id="inspectorModalBody" class="modal-body"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-close-modal">Close Inspector</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="deleteModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: var(--status-locked);">Confirm Task Deletion</h3>
+        <button type="button" class="btn-icon btn-close-modal">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <p id="deleteConfirmMessage" style="font-size: 13px; color: var(--text-main); line-height: 1.5;"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-close-modal">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="btn btn-danger">Delete Task</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { checkAuthGuard, logoutUser } from './js/auth.js';
     import { taskManager } from './js/taskManager.js';
-    import { populateTaskForm } from './js/ui.js';
+    import { populateTaskForm, renderDependencyInspector } from './js/ui.js';
     import { validateTaskForm, renderFormErrors } from './js/validation.js';
-    import { showToast, escapeHtml } from './js/utils.js';
+    import { showToast, escapeHtml, debounce } from './js/utils.js';
     import { loadPreferences, savePreferences } from './js/storage.js';
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -284,6 +289,22 @@
       let searchQuery = '';
       let filterStatus = 'all';
       let sortBy = 'priority';
+      let taskToDeleteId = null;
+
+      const openModal = (modalId) => {
+        const modal = document.getElementById(modalId);
+        if (modal) modal.classList.add('active');
+      };
+
+      const closeModal = (modalId) => {
+        const modal = document.getElementById(modalId);
+        if (modal) {
+          modal.classList.remove('active');
+          if (modalId === 'deleteModal') {
+            taskToDeleteId = null;
+          }
+        }
+      };
 
       function renderTasksList() {
         const tasks = taskManager.getFilteredTasks({ search: searchQuery, filterStatus, sortBy });
@@ -320,55 +341,116 @@
             });
           }
 
+          const safeId = escapeHtml(task.id);
+          const safePriority = escapeHtml(task.priority || 'Medium');
+          const safePriorityClass = escapeHtml((task.priority || 'medium').toLowerCase());
+          const safeDueDate = escapeHtml(task.dueDate || 'No Date');
+          const safeStatus = escapeHtml(task.status || 'Todo');
+          const safeBlockingList = blockingTitles.map(title => escapeHtml(title)).join(', ');
+
           card.innerHTML = `
             <div class="tasks-row-main">
               <div class="tasks-row-top">
                 <span class="badge ${isDone ? 'badge-done' : isLocked ? 'badge-locked' : 'badge-ready'}">
                   ${isDone ? '✓ DONE' : isLocked ? '🔒 BLOCKED' : '⚡ READY'}
                 </span>
-                <span class="priority-badge priority-${task.priority.toLowerCase()}">${task.priority}</span>
-                <span style="font-size: 11px; color: var(--text-dim);">Due: ${task.dueDate || 'No Date'}</span>
+                <span class="priority-badge priority-${safePriorityClass}">${safePriority}</span>
+                <span style="font-size: 11px; color: var(--text-dim);">Due: ${safeDueDate}</span>
               </div>
               <h3 class="tasks-row-title">${escapeHtml(task.title)}</h3>
               <p class="tasks-row-desc">${escapeHtml(task.description || 'No description provided.')}</p>
               
               <div class="tasks-row-meta">
-                <span>👤 Assignee: <strong>${escapeHtml(task.assignee)}</strong></span>
-                <span>📌 Status: <strong>${task.status}</strong></span>
-                ${blockingTitles.length > 0 ? `<span style="color: ${isLocked ? 'var(--status-locked)' : 'var(--text-muted)'};">🔗 Depends on: ${blockingTitles.join(', ')}</span>` : ''}
+                <span>👤 Assignee: <strong>${escapeHtml(task.assignee || 'Unassigned')}</strong></span>
+                <span>📌 Status: <strong>${safeStatus}</strong></span>
+                ${blockingTitles.length > 0 ? `<span style="color: ${isLocked ? 'var(--status-locked)' : 'var(--text-muted)'};">🔗 Depends on: ${safeBlockingList}</span>` : ''}
               </div>
             </div>
 
-            <div class="tasks-row-actions">
-              <button class="btn btn-secondary btn-edit-task" data-id="${task.id}" style="font-size: 12px; padding: 6px 12px;">✏️ View / Edit</button>
+            <div class="tasks-row-actions" style="gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-secondary btn-inspect" data-id="${safeId}" title="View Dependency Inspector" style="font-size: 12px; padding: 6px 12px;">🔍 Inspect Graph</button>
+              <button type="button" class="btn btn-secondary btn-edit-task" data-id="${safeId}" style="font-size: 12px; padding: 6px 12px;">✏️ View / Edit</button>
+              <button type="button" class="btn btn-danger btn-delete" data-id="${safeId}" title="Delete Task" style="font-size: 12px; padding: 6px 12px;">🗑️ Delete</button>
             </div>
           `;
 
           container.appendChild(card);
         });
-
-        // Delegate edit buttons
-        container.querySelectorAll('.btn-edit-task').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const taskId = btn.dataset.id;
-            const task = taskManager.getTaskById(taskId);
-            if (task) {
-              populateTaskForm(task, taskManager.getAllTasks());
-              document.getElementById('taskModal').classList.add('active');
-            }
-          });
-        });
       }
 
       renderTasksList();
 
-      // Search, Filter, Sort
+      const tasksGrid = document.getElementById('tasksGrid');
+      if (tasksGrid) {
+        tasksGrid.addEventListener('click', (e) => {
+          const inspectBtn = e.target.closest('.btn-inspect');
+          const editBtn = e.target.closest('.btn-edit-task');
+          const deleteBtn = e.target.closest('.btn-delete');
+
+          if (inspectBtn) {
+            const task = taskManager.getTaskById(inspectBtn.dataset.id);
+            if (task) {
+              renderDependencyInspector(task, taskManager.getAllTasks());
+              openModal('inspectorModal');
+            }
+          } else if (editBtn) {
+            const task = taskManager.getTaskById(editBtn.dataset.id);
+            if (task) {
+              populateTaskForm(task, taskManager.getAllTasks());
+              openModal('taskModal');
+            }
+          } else if (deleteBtn) {
+            const id = deleteBtn.dataset.id;
+            if (!id) return;
+
+            const task = taskManager.getTaskById(id);
+            if (!task) {
+              showToast('Task not found.', 'error');
+              return;
+            }
+
+            taskToDeleteId = id;
+            const dependentTasks = taskManager
+              .getAllTasks()
+              .filter(t => Array.isArray(t.dependsOn) && t.dependsOn.includes(id));
+
+            let confirmMsg = `Are you sure you want to delete the task "${escapeHtml(task.title)}"?`;
+            if (dependentTasks.length > 0) {
+              confirmMsg = `
+                <strong>Warning:</strong> The following tasks depend on this:<br>
+                <em>${dependentTasks.map(t => escapeHtml(t.title)).join(', ')}</em><br><br>
+                Deleting it will remove the dependency reference. Continue?
+              `;
+            }
+
+            const msgEl = document.getElementById('deleteConfirmMessage');
+            if (msgEl) msgEl.innerHTML = confirmMsg;
+            openModal('deleteModal');
+          }
+        });
+      }
+
+      const sidebarInspectBtn = document.getElementById('sidebarInspectBtn');
+      if (sidebarInspectBtn) {
+        sidebarInspectBtn.addEventListener('click', (e) => {
+          const targetTask = taskManager.getFirstLockedTask() || taskManager.getAllTasks()[0];
+          if (!targetTask) return;
+          e.preventDefault();
+          renderDependencyInspector(targetTask, taskManager.getAllTasks());
+          openModal('inspectorModal');
+        });
+      }
+
+      // Search (debounced), Filter, Sort
       const searchInput = document.getElementById('searchInput');
       if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-          searchQuery = e.target.value;
-          renderTasksList();
-        });
+        searchInput.addEventListener(
+          'input',
+          debounce((e) => {
+            searchQuery = e.target.value;
+            renderTasksList();
+          }, 200)
+        );
       }
 
       const filterSelect = document.getElementById('filterSelect');
@@ -392,16 +474,55 @@
       if (addTaskBtn) {
         addTaskBtn.addEventListener('click', () => {
           populateTaskForm(null, taskManager.getAllTasks());
-          document.getElementById('taskModal').classList.add('active');
+          openModal('taskModal');
         });
       }
 
-      // Close modal
-      document.querySelectorAll('.btn-close-modal').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('taskModal').classList.remove('active');
+      // Modal backdrop-click dismissal (only when clicking the backdrop itself)
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) {
+            closeModal(backdrop.id);
+          }
         });
       });
+
+      // Close modal buttons
+      document.querySelectorAll('.btn-close-modal').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const modal = btn.closest('.modal-backdrop');
+          if (modal) {
+            closeModal(modal.id);
+          }
+        });
+      });
+
+      const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+      if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener('click', async () => {
+          const taskId = taskToDeleteId;
+          if (!taskId) {
+            showToast('No task selected for deletion.', 'error');
+            closeModal('deleteModal');
+            return;
+          }
+
+          confirmDeleteBtn.disabled = true;
+          try {
+            const result = await taskManager.deleteTask(taskId, true);
+            if (result.success) {
+              showToast('Task deleted successfully.', 'success');
+              closeModal('deleteModal');
+              renderTasksList();
+            } else {
+              showToast(result.message || 'Failed to delete task.', 'error');
+              closeModal('deleteModal');
+            }
+          } finally {
+            confirmDeleteBtn.disabled = false;
+          }
+        });
+      }
 
       // Submit Form
       const taskForm = document.getElementById('taskForm');
@@ -442,7 +563,7 @@
           }
 
           if (result.success) {
-            document.getElementById('taskModal').classList.remove('active');
+            closeModal('taskModal');
             renderTasksList();
           } else {
             showToast(`Error: ${result.message}`, 'error');

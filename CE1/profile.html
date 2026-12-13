@@ -67,7 +67,7 @@
 
         <div class="header-right">
           <div class="user-profile" style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 5px 12px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 8px;">
-            <div id="userAvatarHeader" class="user-avatar">D</div>
+            <div id="userAvatarHeader" class="user-avatar">U</div>
             <span id="userNameHeader" class="user-name" style="font-size: 13px; font-weight: 600;">User</span>
           </div>
         </div>
@@ -79,15 +79,15 @@
           <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
             <div style="display: flex; align-items: center; gap: 20px;">
               <div id="profileAvatarBig" class="user-avatar" style="width: 68px; height: 68px; font-size: 28px; background: var(--accent-primary); border: 2px solid rgba(255, 255, 255, 0.2);">
-                D
+                U
               </div>
               <div>
                 <h2 id="profileNameDisplay" style="font-size: 22px; font-weight: 800; color: var(--text-main); letter-spacing: -0.01em;">
-                  DIKSHA
+                  USER
                 </h2>
                 <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap;">
                   <span id="profileRoleBadge" class="card-priority priority-high" style="font-size: 11px; padding: 2px 8px;">
-                    Lead Engineer
+                    Software Engineer
                   </span>
                   <span style="font-size: 13px; color: var(--status-done); font-weight: 600; display: flex; align-items: center; gap: 4px;">
                     <span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--status-done);"></span>
@@ -121,6 +121,7 @@
               <div class="form-group">
                 <label for="editRole" class="form-label">Engineering Role</label>
                 <select id="editRole" class="form-input">
+                  <option value="Software Engineer">Software Engineer</option>
                   <option value="Lead Engineer">Lead Engineer</option>
                   <option value="Senior Developer">Senior Developer</option>
                   <option value="Frontend Engineer">Frontend Engineer</option>
@@ -147,7 +148,7 @@
           <div class="profile-section-card">
             <div class="profile-section-header">
               <h3 class="profile-section-title">Security & Password</h3>
-              <p class="profile-section-subtitle">Update your account password with PBKDF2-HMAC-SHA256 encryption</p>
+              <p class="profile-section-subtitle">Update your account password (server-side bcrypt encryption)</p>
             </div>
 
             <form id="changePasswordForm" style="display: flex; flex-direction: column; gap: 16px;">
@@ -270,10 +271,7 @@
 
         // Session
         document.getElementById('sessionTokenDisplay').textContent = 'Active';
-        document.getElementById('authEngineDisplay').textContent =
-          u.id === 'demo-user' || u.token === 'local-fallback-token'
-            ? 'Local demo session'
-            : 'bcrypt (server-side)';
+        document.getElementById('authEngineDisplay').textContent = 'bcrypt (server-side)';
         document.getElementById('sessionLoggedInDisplay').textContent = u.loggedInAt ? new Date(u.loggedInAt).toLocaleString() : 'Active Session';
         document.getElementById('sessionExpiresDisplay').textContent = u.expiresAt ? new Date(u.expiresAt).toLocaleString() : '24 Hours';
       }

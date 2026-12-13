@@ -279,8 +279,13 @@ class TaskManager {
     try {
       await clearActivityAPI();
       this.activities = [];
+      return { success: true };
     } catch (err) {
       console.warn('[Activity] Could not clear activities on server:', err.message);
+      return {
+        success: false,
+        message: err.message || 'Failed to clear activity history.'
+      };
     }
   }
 }

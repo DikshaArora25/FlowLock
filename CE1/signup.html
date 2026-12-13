@@ -13,7 +13,7 @@
 <body class="auth-page-body">
 
   <div class="auth-split-layout">
-    
+
     <div class="auth-hero-pane">
       <div class="auth-hero-content">
         <a href="index.html" class="auth-hero-logo">
@@ -53,20 +53,20 @@
 
     <div class="auth-form-pane">
       <div class="auth-card-container">
-        
+
         <div class="auth-form-header">
           <h1 class="auth-form-title">Create Your Account</h1>
           <p class="auth-form-subtitle">Get started with dependency-aware project management</p>
         </div>
         <form id="signupForm" class="auth-form-main" novalidate>
-          
+
           <div class="form-group">
             <label for="signupName" class="form-label">Full Name *</label>
-            <input 
-              type="text" 
-              id="signupName" 
-              class="form-input" 
-              placeholder="e.g., Diksha Arora" 
+            <input
+              type="text"
+              id="signupName"
+              class="form-input"
+              placeholder="Enter your full name"
               required
             >
           </div>
@@ -74,6 +74,7 @@
           <div class="form-group">
             <label for="signupRole" class="form-label">Engineering Role</label>
             <select id="signupRole" class="form-input">
+              <option value="Software Engineer">Software Engineer</option>
               <option value="Lead Engineer">Lead Engineer</option>
               <option value="Senior Developer" selected>Senior Developer</option>
               <option value="Frontend Engineer">Frontend Engineer</option>
@@ -103,11 +104,11 @@
               <label for="signupPassword" class="form-label">Password *</label>
             </div>
             <div class="password-input-group">
-              <input 
-                type="password" 
-                id="signupPassword" 
-                class="form-input" 
-                placeholder="Create secure password" 
+              <input
+                type="password"
+                id="signupPassword"
+                class="form-input"
+                placeholder="Create secure password"
                 required
               >
               <button type="button" id="toggleSignupPw" class="btn-toggle-pw" aria-label="Toggle password visibility" title="Show/Hide Password">
@@ -136,11 +137,11 @@
           <div class="form-group">
             <label for="signupConfirmPassword" class="form-label">Confirm Password *</label>
             <div class="password-input-group">
-              <input 
-                type="password" 
-                id="signupConfirmPassword" 
-                class="form-input" 
-                placeholder="Re-enter password" 
+              <input
+                type="password"
+                id="signupConfirmPassword"
+                class="form-input"
+                placeholder="Re-enter password"
                 required
               >
               <button type="button" id="toggleConfirmPw" class="btn-toggle-pw" aria-label="Toggle password visibility" title="Show/Hide Password">

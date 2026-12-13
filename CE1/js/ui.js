@@ -208,7 +208,7 @@ export const renderDependencyInspector = (task, allTasks) => {
           <div class="inspector-node blocking">
             <span class="node-status-icon">⚠️</span>
             <div class="node-info" style="flex: 1;">
-              <span class="node-title" style="font-weight: 600; font-size: 13px;">Missing Task (ID: ${depId})</span>
+              <span class="node-title" style="font-weight: 600; font-size: 13px;">Missing Task (ID: ${escapeHtml(depId)})</span>
               <div class="node-meta" style="font-size: 11px; color: var(--text-muted); display: flex; gap: 10px; margin-top: 2px;">
                 <span>State: <strong class="priority-blocking">UNKNOWN</strong></span>
               </div>
@@ -233,7 +233,7 @@ export const renderDependencyInspector = (task, allTasks) => {
           <span class="node-title" style="font-weight: 700; font-size: 14px; color: var(--accent-primary);">${escapeHtml(task.title)} (Target)</span>
           <div class="node-meta" style="font-size: 11px; color: var(--text-muted); display: flex; gap: 10px; margin-top: 2px;">
             <span>State: <strong>${currentStat.text}</strong></span>
-            <span>Column: ${task.status}</span>
+            <span>Column: ${escapeHtml(task.status)}</span>
           </div>
         </div>
       </div>
@@ -316,9 +316,9 @@ export const populateTaskForm = (task = null, allTasks = []) => {
       const item = document.createElement('label');
       item.className = 'dependency-checkbox-item';
       item.innerHTML = `
-        <input type="checkbox" name="dependsOn" value="${t.id}" ${isChecked ? 'checked' : ''}>
+        <input type="checkbox" name="dependsOn" value="${escapeHtml(t.id)}" ${isChecked ? 'checked' : ''}>
         <span style="font-size: 12px; color: var(--text-main);">${escapeHtml(t.title)}</span>
-        <span style="font-size: 10px; color: var(--text-dim); margin-left: auto;">(${t.status})</span>
+        <span style="font-size: 10px; color: var(--text-dim); margin-left: auto;">(${escapeHtml(t.status)})</span>
       `;
       depContainer.appendChild(item);
     });
@@ -337,7 +337,7 @@ export const renderActivityLog = (activities) => {
   container.innerHTML = activities.map(act => `
     <div class="activity-item">
       <span>${escapeHtml(act.text)}</span>
-      <span class="activity-time">${act.timestamp}</span>
+      <span class="activity-time">${escapeHtml(act.timestamp)}</span>
     </div>
   `).join('');
 };

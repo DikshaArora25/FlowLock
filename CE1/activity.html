@@ -69,7 +69,7 @@
 
         <div class="header-right">
           <a href="profile.html" class="user-profile" title="Open Profile">
-            <div class="user-avatar" id="headerUserAvatar">D</div>
+            <div class="user-avatar" id="headerUserAvatar">U</div>
             <span id="userName" class="user-name">User</span>
           </a>
         </div>
@@ -120,7 +120,7 @@
   <script type="module">
     import { checkAuthGuard, logoutUser } from './js/auth.js';
     import { taskManager } from './js/taskManager.js';
-    import { escapeHtml } from './js/utils.js';
+    import { escapeHtml, showToast } from './js/utils.js';
     import { loadPreferences, savePreferences } from './js/storage.js';
 
     document.addEventListener('DOMContentLoaded', async () => {
@@ -189,7 +189,7 @@
             <div class="act-item-icon">${icon}</div>
             <div class="act-item-content">
               <span class="act-item-text">${escapeHtml(act.text)}</span>
-              <span class="act-item-time">${act.timestamp || 'Just now'}</span>
+              <span class="act-item-time">${escapeHtml(act.timestamp || 'Just now')}</span>
             </div>
           `;
           container.appendChild(item);
@@ -201,8 +201,28 @@
       const clearBtn = document.getElementById('clearActivityBtn');
       if (clearBtn) {
         clearBtn.addEventListener('click', async () => {
-          await taskManager.clearActivities();
-          renderActivityTimeline();
+          if (taskManager.getRecentActivities(50).length === 0) {
+            showToast('Activity history is already empty.', 'info');
+            return;
+          }
+
+          const confirmed = window.confirm(
+            'Are you sure you want to clear all workspace activity history? This action cannot be undone.'
+          );
+          if (!confirmed) return;
+
+          clearBtn.disabled = true;
+          try {
+            const result = await taskManager.clearActivities();
+            if (result.success) {
+              renderActivityTimeline();
+              showToast('✓ Activity history cleared.', 'success');
+            } else {
+              showToast(result.message || 'Failed to clear activity history.', 'error');
+            }
+          } finally {
+            clearBtn.disabled = false;
+          }
         });
       }
 
