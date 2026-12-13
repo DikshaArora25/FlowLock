@@ -2,10 +2,15 @@ import mongoose from 'mongoose';
 
 const taskSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true
+    },
     id: {
       type: String,
       required: true,
-      unique: true,
       trim: true,
       index: true
     },
@@ -68,6 +73,8 @@ const taskSchema = new mongoose.Schema(
     }
   }
 );
+
+taskSchema.index({ userId: 1, id: 1 }, { unique: true });
 
 const Task = mongoose.model('Task', taskSchema);
 

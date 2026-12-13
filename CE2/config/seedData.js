@@ -1,3 +1,7 @@
+import Task from '../models/Task.js';
+import Activity from '../models/Activity.js';
+import { recalculateLocks } from '../services/dependencyEngine.js';
+
 export const INITIAL_DEMO_TASKS = [
   {
     id: 'task-1',
@@ -130,3 +134,25 @@ export const INITIAL_DEMO_TASKS = [
     updatedAt: '2026-08-15T15:00:00.000Z'
   }
 ];
+
+export const seedDemoTasksForUser = async (userId, activityMessage = 'Workspace initialized with demo project in MongoDB') => {
+  const lockedDemoTasks = recalculateLocks(INITIAL_DEMO_TASKS).map(task => ({
+    ...task,
+    userId
+  }));
+  await Task.insertMany(lockedDemoTasks);
+
+  if (activityMessage) {
+    const activityId = `act-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 7)}`;
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    await Activity.create({
+      userId,
+      id: activityId,
+      text: activityMessage,
+      type: 'system',
+      timestamp
+    });
+  }
+
+  return lockedDemoTasks;
+};

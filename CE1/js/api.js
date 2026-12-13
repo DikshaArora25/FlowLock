@@ -110,7 +110,15 @@ export const checkHealth = async () => {
 export const getTasksAPI = async (filters = {}) => {
   const params = new URLSearchParams();
   if (filters.search) params.append('search', filters.search);
-  if (filters.filterStatus && filters.filterStatus !== 'all') params.append('status', filters.filterStatus);
+  if (filters.priority && filters.priority !== 'all') {
+    params.append('priority', filters.priority);
+  } else if (filters.filterStatus && filters.filterStatus !== 'all') {
+    if (['High', 'Medium', 'Low'].includes(filters.filterStatus)) {
+      params.append('priority', filters.filterStatus);
+    } else {
+      params.append('status', filters.filterStatus);
+    }
+  }
   if (filters.sortBy) params.append('sortBy', filters.sortBy);
 
   const query = params.toString() ? `?${params.toString()}` : '';
@@ -186,49 +194,34 @@ export const loginAPI = async (credentials) => {
   });
 };
 
-export const updateProfileAPI = async (token, profile) => {
+export const getMeAPI = async (token) => {
+  const headers = token ? { Authorization: `Bearer ${token}` } : {};
   return apiRequest('/auth/me', {
-    method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(profile)
+    method: 'GET',
+    headers
+  });
+};
+
+export const updateProfileAPI = async (token, profile) => {
+  const isTokenString = typeof token === 'string';
+  const payload = isTokenString ? profile : token;
+  const authToken = isTokenString ? token : profile;
+  const headers = authToken ? { Authorization: `Bearer ${authToken}` } : {};
+  return apiRequest('/auth/profile', {
+    method: 'PUT',
+    headers,
+    body: JSON.stringify(payload)
   });
 };
 
 export const changePasswordAPI = async (token, passwords) => {
-  return apiRequest('/auth/password', {
-    method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(passwords)
-  });
-};
-
-export const getMeAPI = async (token) => {
-  return apiRequest('/auth/me', {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  });
-};
-
-export const updateProfileAPI = async (profileData, token = null) => {
-  const headers = token ? { Authorization: `Bearer ${token}` } : {};
-  return apiRequest('/auth/profile', {
-    method: 'PUT',
-    headers,
-    body: JSON.stringify(profileData)
-  });
-};
-
-export const changePasswordAPI = async (passwordData, token = null) => {
-  const headers = token ? { Authorization: `Bearer ${token}` } : {};
+  const isTokenString = typeof token === 'string';
+  const payload = isTokenString ? passwords : token;
+  const authToken = isTokenString ? token : passwords;
+  const headers = authToken ? { Authorization: `Bearer ${authToken}` } : {};
   return apiRequest('/auth/password', {
     method: 'PUT',
     headers,
-    body: JSON.stringify(passwordData)
+    body: JSON.stringify(payload)
   });
 };
