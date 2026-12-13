@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { seedDemoTasksForUser } from '../config/seedData.js';
 
 const PASSWORD_COMPLEXITY_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/;
 
@@ -101,6 +102,8 @@ export const signup = async (req, res, next) => {
       role: cleanRole
     });
 
+    await seedDemoTasksForUser(newUser._id);
+
     const token = generateToken(newUser._id);
 
     return res.status(201).json({
@@ -189,7 +192,13 @@ export const updateProfile = async (req, res, next) => {
     }
 
     if (name !== undefined) {
-      const cleanName = String(name).trim();
+      if (typeof name !== 'string') {
+        return res.status(400).json({
+          success: false,
+          message: 'Full name must be a string.'
+        });
+      }
+      const cleanName = name.trim();
       if (cleanName.length < 2 || cleanName.length > 80) {
         return res.status(400).json({
           success: false,
