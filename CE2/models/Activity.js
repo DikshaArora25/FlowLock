@@ -2,10 +2,15 @@ import mongoose from 'mongoose';
 
 const activitySchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true
+    },
     id: {
       type: String,
       required: true,
-      unique: true,
       index: true
     },
     text: {
@@ -33,6 +38,8 @@ const activitySchema = new mongoose.Schema(
     }
   }
 );
+
+activitySchema.index({ userId: 1, id: 1 }, { unique: true });
 
 const Activity = mongoose.model('Activity', activitySchema);
 
