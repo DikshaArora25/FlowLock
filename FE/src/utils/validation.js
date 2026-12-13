@@ -28,6 +28,8 @@ export const validateTaskForm = (formData, currentTaskId = null, existingTasks =
 
   if (!formData.description || formData.description.trim() === '') {
     errors.description = 'Description is required.';
+  } else if (formData.description.trim().length > 2000) {
+    errors.description = 'Description cannot exceed 2000 characters.';
   }
 
   if (formData.dueDate) {

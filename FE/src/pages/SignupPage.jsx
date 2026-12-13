@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { isValidEmail } from '../utils/passwordUtils.js';
+import { isValidEmail, getPasswordByteLength, PASSWORD_MAX_BYTES } from '../utils/passwordUtils.js';
 import { PasswordStrengthMeter } from '../components/PasswordStrengthMeter.jsx';
 
 export const SignupPage = () => {
@@ -36,6 +36,11 @@ export const SignupPage = () => {
     const cleanEmail = email.trim();
     if (!isValidEmail(cleanEmail)) {
       setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+
+    if (getPasswordByteLength(password) > PASSWORD_MAX_BYTES) {
+      setErrorMsg('Password cannot exceed 72 UTF-8 bytes.');
       return;
     }
 

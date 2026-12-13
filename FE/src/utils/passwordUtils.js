@@ -1,3 +1,10 @@
+export const PASSWORD_MAX_BYTES = 72;
+
+export const getPasswordByteLength = (password) => {
+  if (typeof password !== 'string') return 0;
+  return new TextEncoder().encode(password).length;
+};
+
 export const isValidEmail = (email) => {
   if (!email || typeof email !== 'string') return false;
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
@@ -5,6 +12,7 @@ export const isValidEmail = (email) => {
 
 export const isValidPassword = (password) => {
   if (!password || typeof password !== 'string') return false;
+  if (getPasswordByteLength(password) > PASSWORD_MAX_BYTES) return false;
   return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/.test(password);
 };
 
@@ -15,31 +23,42 @@ export const calculatePasswordStrength = (password) => {
       label: 'None',
       percent: 0,
       color: '#6b7280',
+      byteLength: 0,
+      withinByteLimit: true,
       criteria: {
         length: false,
         upper: false,
         lower: false,
         number: false,
-        special: false
+        special: false,
+        maxBytes: true
       }
     };
   }
+
+  const byteLength = getPasswordByteLength(password);
+  const withinByteLimit = byteLength <= PASSWORD_MAX_BYTES;
 
   const criteria = {
     length: password.length >= 8,
     upper: /[A-Z]/.test(password),
     lower: /[a-z]/.test(password),
     number: /\d/.test(password),
-    special: /[^A-Za-z\d]/.test(password)
+    special: /[^A-Za-z\d]/.test(password),
+    maxBytes: withinByteLimit
   };
 
-  const metCount = Object.values(criteria).filter(Boolean).length;
+  const complexityKeys = ['length', 'upper', 'lower', 'number', 'special'];
+  const metCount = complexityKeys.filter((k) => criteria[k]).length;
   const percent = (metCount / 5) * 100;
 
   let label = 'Weak';
   let color = '#ef4444';
 
-  if (metCount <= 2) {
+  if (!withinByteLimit) {
+    label = 'Too long';
+    color = '#ef4444';
+  } else if (metCount <= 2) {
     label = 'Weak';
     color = '#ef4444';
   } else if (metCount === 3) {
@@ -53,7 +72,7 @@ export const calculatePasswordStrength = (password) => {
     color = '#10b981';
   }
 
-  return { score: metCount, label, percent, color, criteria };
+  return { score: metCount, label, percent, color, byteLength, withinByteLimit, criteria };
 };
 
 export const getTokenExpiry = (token) => {

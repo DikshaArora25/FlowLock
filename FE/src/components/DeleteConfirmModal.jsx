@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 
 export const DeleteConfirmModal = ({
   task,
@@ -13,6 +13,17 @@ export const DeleteConfirmModal = ({
       (t) => Array.isArray(t.dependsOn) && t.dependsOn.includes(task.id)
     );
   }, [task, allTasks]);
+
+  useEffect(() => {
+    if (!task) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !deleting) {
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [task, deleting, onCancel]);
 
   if (!task) return null;
 

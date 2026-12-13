@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useWorkspace } from '../context/WorkspaceContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
@@ -16,17 +16,33 @@ const getActivityStyle = (type) => {
 export const ActivityPage = () => {
   const { activities, loading, loadWorkspace, clearActivities } = useWorkspace();
   const { showToast } = useToast();
+  const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
     loadWorkspace();
   }, [loadWorkspace]);
 
   const handleClear = async () => {
-    const res = await clearActivities();
-    if (res.success) {
-      showToast('Activity log cleared.', 'info');
-    } else {
-      showToast(res.message || 'Failed to clear activity log.', 'error');
+    if (activities.length === 0) {
+      showToast('Activity log is already empty.', 'info');
+      return;
+    }
+
+    const confirmed = window.confirm(
+      'Are you sure you want to clear all workspace activity history? This action cannot be undone.'
+    );
+    if (!confirmed) return;
+
+    setClearing(true);
+    try {
+      const res = await clearActivities();
+      if (res.success) {
+        showToast('✓ Activity log cleared.', 'success');
+      } else {
+        showToast(res.message || 'Failed to clear activity log.', 'error');
+      }
+    } finally {
+      setClearing(false);
     }
   };
 
@@ -66,8 +82,9 @@ export const ActivityPage = () => {
               id="clearActivityBtn"
               className="btn btn-secondary text-[11px] py-1.5 px-3 self-start sm:self-auto"
               onClick={handleClear}
+              disabled={clearing}
             >
-              Clear History
+              {clearing ? 'Clearing...' : 'Clear History'}
             </button>
           </div>
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { PasswordStrengthMeter } from '../components/PasswordStrengthMeter.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { getPasswordByteLength, PASSWORD_MAX_BYTES } from '../utils/passwordUtils.js';
 
 export const ProfilePage = () => {
   const { user, logout, updateProfile, changePassword } = useAuth();
@@ -9,6 +10,8 @@ export const ProfilePage = () => {
 
   const [editName, setEditName] = useState(user?.name || '');
   const [editRole, setEditRole] = useState(user?.role || 'Software Engineer');
+  const [nameTouched, setNameTouched] = useState(false);
+  const [nameError, setNameError] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
@@ -24,20 +27,43 @@ export const ProfilePage = () => {
     if (user) {
       setEditName(user.name || '');
       setEditRole(user.role || 'Software Engineer');
+      setNameError('');
+      setNameTouched(false);
     }
   }, [user]);
 
+  const validateFullName = (value) => {
+    const clean = value.trim();
+    if (clean.length < 2 || clean.length > 80) {
+      return 'Full name must be between 2 and 80 characters.';
+    }
+    return '';
+  };
+
+  const confirmMismatch =
+    confirmNewPassword !== '' && confirmNewPassword !== newPassword;
+
   const handleProfileSubmit = async (e) => {
     e.preventDefault();
+    setNameTouched(true);
+    const cleanName = editName.trim();
+    const validationError = validateFullName(cleanName);
+    if (validationError) {
+      setNameError(validationError);
+      return;
+    }
+
+    setNameError('');
     setSavingProfile(true);
     try {
       const result = await updateProfile({
-        name: editName.trim(),
+        name: cleanName,
         role: editRole
       });
       if (result.success) {
         showToast('✓ Profile information updated successfully!', 'success');
       } else {
+        setNameError(result.message || 'Unable to update your profile.');
         showToast(`Error: ${result.message}`, 'error');
       }
     } finally {
@@ -48,6 +74,17 @@ export const ProfilePage = () => {
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     setPwError('');
+
+    if (confirmNewPassword !== newPassword) {
+      setPwError('New passwords do not match.');
+      return;
+    }
+
+    if (getPasswordByteLength(newPassword) > PASSWORD_MAX_BYTES) {
+      setPwError('New password cannot exceed 72 UTF-8 bytes.');
+      return;
+    }
+
     setSavingPassword(true);
     try {
       const result = await changePassword({
@@ -128,6 +165,7 @@ export const ProfilePage = () => {
             id="profileInfoForm"
             className="flex flex-col gap-4"
             onSubmit={handleProfileSubmit}
+            noValidate
           >
             <div className="form-group">
               <label htmlFor="editFullName" className="form-label">
@@ -136,11 +174,26 @@ export const ProfilePage = () => {
               <input
                 type="text"
                 id="editFullName"
-                className="form-input"
+                className={`form-input${nameError ? ' input-error' : ''}`}
                 value={editName}
-                onChange={(e) => setEditName(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setEditName(val);
+                  if (nameTouched || nameError) {
+                    setNameError(validateFullName(val));
+                  }
+                }}
+                onBlur={() => {
+                  setNameTouched(true);
+                  setNameError(validateFullName(editName));
+                }}
                 required
               />
+              {nameError && (
+                <div id="editNameError" className="field-error active" aria-live="polite">
+                  {nameError}
+                </div>
+              )}
             </div>
 
             <div className="form-group">
@@ -264,7 +317,7 @@ export const ProfilePage = () => {
                 <input
                   type={showConfirmNewPw ? 'text' : 'password'}
                   id="confirmNewPassword"
-                  className="form-input"
+                  className={`form-input${confirmMismatch ? ' input-error' : ''}`}
                   placeholder="Re-enter new password"
                   value={confirmNewPassword}
                   onChange={(e) => setConfirmNewPassword(e.target.value)}
@@ -280,8 +333,13 @@ export const ProfilePage = () => {
                   {showConfirmNewPw ? '🙈' : '👁️'}
                 </button>
               </div>
-              {pwError && (
-                <div id="newPwError" className="field-error active">
+              {confirmMismatch && (
+                <div id="newPwMismatchError" className="field-error active" aria-live="polite">
+                  New passwords do not match.
+                </div>
+              )}
+              {pwError && !confirmMismatch && (
+                <div id="newPwError" className="field-error active" aria-live="polite">
                   {pwError}
                 </div>
               )}

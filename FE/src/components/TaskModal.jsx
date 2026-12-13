@@ -22,6 +22,7 @@ export const TaskModal = ({
   const [status, setStatus] = useState('Todo');
   const [dependsOn, setDependsOn] = useState([]);
   const [errors, setErrors] = useState({});
+  const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -47,6 +48,7 @@ export const TaskModal = ({
       setDependsOn([]);
     }
     setErrors({});
+    setServerError('');
     setSubmitting(false);
 
     // Focus title input once modal is mounted
@@ -55,6 +57,17 @@ export const TaskModal = ({
     }, 30);
     return () => clearTimeout(focusTimer);
   }, [isOpen, editingTask, user?.name]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !submitting) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, submitting, onClose]);
 
   const currentTaskId = editingTask ? editingTask.id : '';
 
@@ -74,6 +87,7 @@ export const TaskModal = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrors({});
+    setServerError('');
 
     const formData = {
       title: title.trim(),
@@ -99,7 +113,9 @@ export const TaskModal = ({
       if (result.success) {
         onClose();
       } else {
-        showToast(`Error: ${result.message}`, 'error');
+        const msg = result.message || 'Failed to save task.';
+        setServerError(msg);
+        showToast(`Error: ${msg}`, 'error');
       }
     } finally {
       setSubmitting(false);
@@ -275,6 +291,18 @@ export const TaskModal = ({
                 </div>
               )}
             </div>
+
+            {serverError && (
+              <div
+                id="taskModalServerError"
+                className="form-error-banner active"
+                role="alert"
+                aria-live="polite"
+                style={{ display: 'block' }}
+              >
+                {serverError}
+              </div>
+            )}
           </div>
 
           <div className="modal-footer">
