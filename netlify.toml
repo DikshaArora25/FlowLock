@@ -1,0 +1,18 @@
+# The deployable site is the React + Vite frontend in FE/.
+# (CE2/ is the Express API, hosted separately; CE1/ is the earlier static version.)
+[build]
+  base = "FE"
+  # Install dependencies explicitly: there is no committed lockfile, and some
+  # build runners execute the command without a prior install step.
+  command = "npm install --no-audit --no-fund && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# The app uses React Router's BrowserRouter, so deep links such as /dashboard
+# must fall back to index.html instead of returning a 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
