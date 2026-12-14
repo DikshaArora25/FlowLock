@@ -720,6 +720,60 @@ The current hosted application endpoint is:
 
 For hosted testing, use the deployed base URL instead of the local `localhost` URL.
 
+## 3.1 React Frontend Development (FE)
+
+FlowLock also includes a React-based frontend developed using React and Vite. This implementation introduces a component-based architecture that improves code organization, reusability, and maintainability.
+
+### React Features Implemented
+
+- **React Application Setup:** Initialized a React application using Vite with the required project configuration and dependencies.
+- **Reusable Components:** Developed reusable UI components and layouts to maintain consistency across application pages.
+- **Component-Based Architecture:** Organized the frontend into smaller, manageable functional components.
+- **State Management:** Implemented React Context API and `useState` for managing application-wide and component-level state.
+- **Props and Component Communication:** Used props for parent-to-child data sharing and component interaction.
+- **API Integration:** Integrated frontend services with backend REST APIs for authentication and task-related operations.
+- **Client-Side Storage:** Implemented storage utilities to manage relevant application data on the client side.
+- **Form Validation:** Created reusable validation and utility functions for handling user input.
+- **Application Pages:** Developed React pages and workflows for the application's user-facing functionality.
+- **Styling:** Added application-wide styling and responsive UI elements.
+- **Environment Configuration:** Configured environment variables and API settings for development and deployment.
+
+### React Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| React.js | Component-based frontend development |
+| Vite | Development server and build tooling |
+| JavaScript (ES6+) | Application logic |
+| React Hooks | State and component logic |
+| Context API | Shared application state |
+| CSS | Application styling |
+| REST APIs | Backend communication |
+| npm | Package and dependency management |
+
+### React Project Organization
+
+The React application is maintained separately inside the `FE/` directory.
+
+```text
+FE/
+├── public/
+├── src/
+│   ├── components/
+│   ├── context/
+│   ├── pages/
+│   ├── services/
+│   ├── styles/
+│   ├── utils/
+│   └── ...
+├── package.json
+├── package-lock.json
+├── index.html
+└── vite.config.js
+```
+
+The React frontend complements the existing HTML, CSS, and JavaScript frontend by providing a reusable component-based implementation of the application.
+
 ## 16. Future Improvements
 
 Potential improvements include:
