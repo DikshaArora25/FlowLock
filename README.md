@@ -774,6 +774,19 @@ FE/
 
 The React frontend complements the existing HTML, CSS, and JavaScript frontend by providing a reusable component-based implementation of the application.
 
+## Live Deployment
+
+FlowLock is deployed and publicly accessible through Netlify.
+
+🚀 **Live Website:** https://flowlock-kanban.netlify.app
+
+- **Deployment Platform:** Netlify
+- **GitHub Repository:** https://github.com/DikshaArora25/FlowLock
+- **Production Branch:** `main`
+- **Continuous Deployment:** Enabled
+
+Every update pushed to the `main` branch is automatically deployed to the live website.
+
 ## 16. Future Improvements
 
 Potential improvements include:
