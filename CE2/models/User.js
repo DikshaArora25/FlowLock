@@ -41,8 +41,10 @@ const userSchema = new mongoose.Schema(
     timestamps: true,
     toJSON: {
       transform: (doc, ret) => {
-        ret.id = ret._id.toString();
-        delete ret._id;
+        if (ret._id !== undefined && ret._id !== null) {
+          ret.id = ret._id.toString();
+          delete ret._id;
+        }
         delete ret.password;
         delete ret.__v;
         return ret;

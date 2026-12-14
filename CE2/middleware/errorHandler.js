@@ -27,8 +27,21 @@ export const errorHandler = (err, req, res, next) => {
   // Handle MongoDB Duplicate Key Error (E11000)
   if (err.code === 11000) {
     statusCode = 400;
-    const field = Object.keys(err.keyValue || {})[0] || 'field';
-    message = `Duplicate value entered for ${field}. It must be unique.`;
+    const bulkErr = err.writeErrors?.[0]?.err || err.writeErrors?.[0];
+    const keySource =
+      err.keyValue ||
+      err.keyPattern ||
+      bulkErr?.keyValue ||
+      bulkErr?.keyPattern ||
+      {};
+    let field = Object.keys(keySource)[0];
+    if (!field && typeof err.message === 'string') {
+      const indexMatch = err.message.match(/index:\s+([^\s]+)/);
+      if (indexMatch) {
+        field = indexMatch[1].replace(/_\d+$/, '');
+      }
+    }
+    message = `Duplicate value entered for ${field || 'field'}. It must be unique.`;
   }
 
   if (process.env.NODE_ENV !== 'test') {

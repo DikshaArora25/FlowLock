@@ -1,5 +1,25 @@
 import mongoose from 'mongoose';
 
+const dropLegacyUniqueIdIndexes = async (db) => {
+  if (!db) return;
+
+  for (const collectionName of ['tasks', 'activities', 'users']) {
+    const exists = await db.listCollections({ name: collectionName }).hasNext();
+    if (!exists) continue;
+
+    const collection = db.collection(collectionName);
+    const indexes = await collection.indexes();
+    const hasLegacyUniqueId = indexes.some(
+      idx => idx.name === 'id_1' && idx.unique === true
+    );
+
+    if (hasLegacyUniqueId) {
+      await collection.dropIndex('id_1');
+      console.log(`[MongoDB] Dropped legacy unique index "id_1" on "${collectionName}".`);
+    }
+  }
+};
+
 const connectDB = async () => {
   try {
     const mongoUri = process.env.MONGODB_URI;
@@ -12,6 +32,7 @@ const connectDB = async () => {
     const conn = await mongoose.connect(mongoUri, {
       serverSelectionTimeoutMS: 10000
     });
+    await dropLegacyUniqueIdIndexes(conn.connection.db);
     const targetType = isAtlas
       ? 'MongoDB Atlas (Cloud)'
       : (isLocal ? 'Local MongoDB' : 'Custom MongoDB');
